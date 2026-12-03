@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent access</title>
+<meta name="description" content="Let AI agents on your Mac read, edit and control ContainerMesh over the Model Context Protocol.">
+<link rel="canonical" href="https://www.containermesh.dev/docs/agent-access/">
+<link rel="icon" href="../../assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#B8360B">
+<meta property="og:title" content="Agent access">
+<meta property="og:description" content="Let AI agents on your Mac read, edit and control ContainerMesh over the Model Context Protocol.">
+<meta property="og:url" content="https://www.containermesh.dev/docs/agent-access/">
+<meta property="og:image" content="https://www.containermesh.dev/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/host.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar">
+  <a class="brand" data-app-href="/" href="../../"><img src="../../assets/app-icon.png" width="36" height="36" alt=""><span>ContainerMesh</span></a>
+  <nav aria-label="Site">
+    <a data-docs-href="/docs/" href="../" aria-current="page">Documentation</a>
+    <a href="https://github.com/Container-Mesh/site/issues/new?template=bug_report.yml">Report a bug</a>
+  </nav>
+</header>
+<main id="content" class="wrap">
+<div class="doc"><nav class="side" aria-label="Documentation"><a data-docs-href="/docs/" href="../">Overview</a><a data-docs-href="/docs/first-launch/" href="../first-launch/">First launch</a><a data-docs-href="/docs/names/" href="../names/">Names</a><a data-docs-href="/docs/containers/" href="../containers/">Containers</a><a data-docs-href="/docs/connection/" href="../connection/">Connection</a><a data-docs-href="/docs/limits/" href="../limits/">Limits</a><a data-docs-href="/docs/settings/" href="../settings/">Settings</a><a data-docs-href="/docs/agent-access/" href="./" aria-current="page">Agent access</a><a data-docs-href="/docs/troubleshooting/" href="../troubleshooting/">Troubleshooting</a><a data-docs-href="/docs/support/" href="../support/">Bugs and security</a></nav><article class="prose"><h1>Agent access</h1>
+<p>ContainerMesh 0.2.0 and later include a Model Context Protocol (MCP) server. AI agents on the same Mac can use it to read the state, edit container and stack names and settings, and pause or resume networking. Claude Code, Claude Desktop, and any other client that launches stdio MCP servers can connect. The server speaks MCP over standard input and output: it never opens a listening port and never asks for credentials.</p>
+<h2>Turn it on</h2>
+<p>Agent access is off by default. Open Settings, General, and switch on <strong>Agent access</strong>. The server checks that switch every time an agent asks for a change. While it is off, read-only tools still work, and every edit, apply, pause, or resume returns an explicit error. Switching it off again removes the agent status file and makes the next change fail.</p>
+<h2>Register the server</h2>
+<p>The server is part of the <span class="host">containermesh</span> command inside the app bundle: <span class="host">/Applications/ContainerMesh.app/Contents/Resources/containermesh</span>, run with the single argument <span class="host">mcp</span>.</p>
+<h3>Claude Code</h3>
+<pre><code>claude mcp add containermesh -- \
+  /Applications/ContainerMesh.app/Contents/Resources/containermesh mcp</code></pre>
+<h3>Claude Desktop</h3>
+<p>Add the server to <span class="host">~/Library/Application Support/Claude/claude_desktop_config.json</span>:</p>
+<pre><code>{
+  "mcpServers": {
+    "containermesh": {
+      "command": "/Applications/ContainerMesh.app/Contents/Resources/containermesh",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre>
+<p>Any other MCP client that starts stdio servers uses the same command and argument: the <span class="host">containermesh</span> binary with the <span class="host">mcp</span> subcommand and nothing else.</p>
+<h2>What agents can do</h2>
+<h3>Read</h3>
+<ul>
+  <li><code>read_state</code> — whether the app is running, whether agent access is on, and the latest engine status the app writes for agents.</li>
+  <li><code>discover_containers</code> — running containers with the DNS hostnames ContainerMesh would publish, including disabled containers and ports.</li>
+  <li><code>read_preferences</code> — Docker context, DNS zone, per-container and per-stack name rules, stack inclusion, and disabled containers.</li>
+</ul>
+<h3>Edit</h3>
+<ul>
+  <li><code>rename_container</code> and <code>rename_stack</code> — the custom hostname label and per-rule domain under the mesh zone.</li>
+  <li><code>set_stack_included</code> and <code>set_container_dns</code> — stack inclusion and per-container DNS publishing.</li>
+  <li><code>set_domain</code>, <code>set_compose_subdomain</code>, and <code>set_docker_context</code>.</li>
+</ul>
+<h3>Control</h3>
+<ul>
+  <li><code>apply_changes</code> — asks the running app to reload and apply the saved configuration. Changes also apply at the next launch when the app is closed.</li>
+  <li><code>pause</code> and <code>resume</code> — stop or start the engine through the running app.</li>
+</ul>
+<h2>What stays protected</h2>
+<ul>
+  <li>The desktop app owns the engine. An agent never starts or reconfigures it directly: changes go through the same saved settings the app reads, and the running app applies them.</li>
+  <li>Every edit is validated by the same rules the engine enforces, so an agent cannot save a configuration the engine would reject.</li>
+  <li>A running connection restarts only when the saved configuration actually changes.</li>
+  <li>Compose files stay as they are, and agent edits never touch ports or add port mappings.</li>
+</ul>
+<div class="note">
+  <p>Questions about agent access belong in <a href="https://github.com/Container-Mesh/site/issues/new?template=bug_report.yml">GitHub Issues</a>. Security reports stay private.</p>
+</div></article></div>
+</main>
+<footer class="site-footer">
+  <p>© 2026 <a href="https://github.com/Aphelion-Works">Aphelion Works</a> · <a class="contact" href="#contact">Contact</a> · <a href="https://github.com/Container-Mesh/site/security/policy">Security reports stay private</a></p>
+</footer>
+</body>
+</html>

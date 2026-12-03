@@ -260,6 +260,17 @@ h1 {
   font-family: var(--mono);
   font-size: 0.92em;
 }
+.prose pre {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  padding: 14px 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-x: auto;
+}
+.prose pre code { font-size: inherit; }
 .prose table { width: 100%; border-collapse: collapse; margin: 16px 0 8px; }
 .prose th, .prose td {
   text-align: left;
