@@ -23,6 +23,7 @@ DOCS = [
     ("Connection", "/docs/connection/", "docs/connection.html"),
     ("Limits", "/docs/limits/", "docs/limits.html"),
     ("Settings", "/docs/settings/", "docs/settings.html"),
+    ("Agent access", "/docs/agent-access/", "docs/agent-access.html"),
     ("Troubleshooting", "/docs/troubleshooting/", "docs/troubleshooting.html"),
     ("Bugs and security", "/docs/support/", "docs/support.html"),
 ]
